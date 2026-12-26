@@ -1,4 +1,3 @@
-// Seslendirme: önce insan tınılı hazır klipler, yoksa cihazın konuşma sentezi
 import { store } from './store.js';
 import { duck } from './music.js';
 import { getCtx, getMaster } from './audio.js';
@@ -16,16 +15,15 @@ if (synth) {
   synth.addEventListener?.('voiceschanged', loadVoices);
 }
 
-const QUALITY = /premium|enhanced|siri|natural|neural|google/i;
-const AVOID = /compact|eloquence|novelty|bells|bad news|boing|bubbles|cellos|jester|organ|trinoids|whisper|zarvox|albert|fred|junior|ralph|superstar|bahh/i;
+const QUALITY = /premium|enhanced|siri|natural|neural|gelişmiş/i;
+const AVOID = /good news|wobble|eddy|flo\b|grandma|grandpa|reed|rocko|sandy|shelley|eloquence|novelty|bells|bad news|boing|bubbles|cellos|jester|organ|trinoids|whisper|zarvox|albert|fred|junior|ralph|superstar|bahh/i;
 
 function pickVoice(lang) {
-  const prefs = lang === 'tr' ? ['tr-tr', 'tr'] : ['en-us', 'en-gb', 'en-au', 'en'];
-  for (const p of prefs) {
-    const list = voices.filter(v => v.lang.replace('_', '-').toLowerCase().startsWith(p) && !AVOID.test(v.name));
-    if (list.length) return list.find(v => QUALITY.test(v.name)) || list.find(v => v.localService) || list[0];
-  }
-  return null;
+  const list = voices.filter(v => v.localService === true &&
+    v.lang.toLowerCase().split(/[-_]/)[0] === lang && !AVOID.test(v.name));
+  return list.find(v => QUALITY.test(v.name)) ||
+    list.find(v => /yelda|samantha/i.test(v.name)) ||
+    list.find(v => /daniel/i.test(v.name)) || list[0];
 }
 
 /** Dil moduna göre seslendirilecek parçalar. word: sadece hedef kelime ({tr,en}). */
@@ -128,6 +126,13 @@ export function speak(parts) {
   return (async () => {
     for (const part of parts) {
       if (my !== token) return;
+      const local = pickVoice(part.lang);
+      const preferLocal = store.settings.localVoice && local;
+      if (preferLocal) {
+        const played = await speakNative(part, local);
+        if (my !== token) return;
+        if (played) continue;
+      }
       const key = clipKey(part.lang, part.text);
       let buf = null;
       try { buf = await getClip(key); } catch { buf = null; }
@@ -142,28 +147,41 @@ export function speak(parts) {
           continue;
         }
       }
-      await speakNative(part, () => my === token);
+      if (local && !preferLocal) await speakNative(part, local);
       if (my !== token) return;
     }
     if (my === token) emit(false);
   })();
 }
 
-/** Cihazın konuşma sentezi (klip yoksa yedek) */
-function speakNative(part, alive) {
-  if (!synth) return Promise.resolve();
+let cancelSpeech = null;
+
+function speakNative(part, voice) {
   return new Promise(resolve => {
-    const u = new SpeechSynthesisUtterance(part.text);
-    u.lang = part.lang === 'tr' ? 'tr-TR' : 'en-US';
-    const v = pickVoice(part.lang);
-    if (v) u.voice = v;
-    u.rate = store.settings.rate * (part.lang === 'en' ? 0.95 : 1);
-    u.pitch = 1.1;
-    const guard = setTimeout(done, 1200 + part.text.length * 110);
-    function done() { clearTimeout(guard); resolve(); }
-    u.onend = u.onerror = () => setTimeout(done, 100);
-    if (!alive()) return resolve();
-    synth.speak(u);
+    let settled = false;
+    const guard = setTimeout(() => {
+      finish(false);
+      try { synth.cancel(); } catch {}
+    }, 3000 + part.text.length * 200);
+    function finish(ok) {
+      if (settled) return;
+      settled = true;
+      clearTimeout(guard);
+      cancelSpeech = null;
+      if (ok) setTimeout(() => resolve(true), 100);
+      else resolve(false);
+    }
+    cancelSpeech = () => finish(false);
+    try {
+      const u = new SpeechSynthesisUtterance(part.text);
+      u.voice = voice;
+      u.lang = voice.lang.replace('_', '-');
+      u.rate = store.settings.rate * (part.lang === 'en' ? 0.95 : 1);
+      u.pitch = 1;
+      u.onend = () => finish(true);
+      u.onerror = () => finish(false);
+      synth.speak(u);
+    } catch { finish(false); }
   });
 }
 
@@ -175,6 +193,7 @@ let current = null;
 
 export function stop() {
   token++;
+  cancelSpeech?.();
   emit(false);
   try { current && current.stop(); } catch { /* yok say */ }
   current = null;
@@ -183,9 +202,11 @@ export function stop() {
 
 /** iOS: ilk dokunuşta konuşmayı aç */
 export function unlockVoice() {
-  if (!synth) return;
+  const voice = pickVoice(store.settings.lang === 'en' ? 'en' : 'tr');
+  if (!voice) return;
   try {
     const u = new SpeechSynthesisUtterance(' ');
+    u.voice = voice;
     u.volume = 0;
     synth.speak(u);
   } catch { /* yok say */ }

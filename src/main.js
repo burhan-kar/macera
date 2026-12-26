@@ -308,12 +308,17 @@ function openParent() {
       seg('Arka plan müziği', s.music, [[true, 'Açık'], [false, 'Kapalı']], v => { s.music = v; refreshMusic(); }),
       h('label', {}, 'Titreşim'),
       seg('Titreşim', s.haptics, [[true, 'Açık'], [false, 'Kapalı']], v => { s.haptics = v; buzz(HAPTIC.good); }),
+      h('label', {}, 'Seslendirmeyi dinle ve seç'),
+      seg('Ses kaynağı', !!s.localVoice, [[false, 'Hazır klip'], [true, 'Cihaz']], v => {
+        s.localVoice = v;
+        say({ tr: 'Merhaba! Ben Pofi. Adada bir yere dokun, oyuna başlayalım!', en: "Hi! I'm Pofi. Tap a place on the island to play!" });
+      }),
       h('label', {}, 'Konuşma hızı'),
       seg('Konuşma hızı', s.rate, [[0.8, 'Yavaş'], [0.95, 'Normal'], [1.1, 'Hızlı']], v => { s.rate = v; say({ tr: 'Merhaba Mete!', en: 'Hello Mete!' }); }),
       h('div', { class: 'parent-stats' },
         h('span', {}, `Yıldız: ${store.stars}`), h('span', {}, `Çıkartma: ${store.stickers.length}/${ANIMALS.length}`)),
       reset,
-      h('p', { class: 'hint' }, 'Cümlelerin çoğu hazır kayıttan okunur; kaydı olmayanlarda cihazın kendi sesi kullanılır. “Konuşma hızı” yalnızca cihaz sesini etkiler.')));
+      h('p', { class: 'hint' }, 'Cihaz seçeneği yalnızca yerel sesleri kullanır. Seçilen kaynak yoksa diğeri denenir. Hız ayarı cihaz sesi içindir.')));
   document.body.append(ov);
   close.addEventListener('click', () => { sfx.tap(); ov.classList.add('out'); setTimeout(() => ov.remove(), 250); });
 }
