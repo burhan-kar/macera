@@ -3,6 +3,7 @@ import { createIsland } from './island/island.js';
 import { ZONE_ICON, ICON, ANIMALS, animalSVG } from './core/art.js';
 import { h, mascot, mood, confetti, center, flyStar, starCounter, refreshStars, celebrate, holdButton, wait } from './core/ui.js';
 import { say, stop as stopVoice, unlockVoice, label, subLabel, prefetchClips } from './core/voice.js';
+import { onTalking } from './core/voice.js';
 import { sfx, unlockAudio } from './core/sfx.js';
 import { playMusic, startAmbience, stopAmbience, refreshMusic, buzz, HAPTIC } from './core/music.js';
 import { sceneLayer, curtain } from './core/scene.js';
@@ -62,7 +63,7 @@ const hub = (() => {
   const albumBtn = h('button', { class: 'btn btn-round btn-leaf album-btn', 'aria-label': 'Çıkartma albümü', html: ICON.album });
   const parentBtn = h('button', { class: 'parent-btn', 'aria-label': 'Ebeveyn ayarları (basılı tut)', html: ICON.gear });
   const scr = h('section', { class: 'hub', hidden: true }, canvas, badgeLayer,
-    h('div', { class: 'hub-top' }, parentBtn), h('div', { class: 'hub-bottom' }, pofiBtn, albumBtn));
+    h('div', { class: 'hub-top' }, parentBtn), h('div', { class: 'hub-bottom' }, albumBtn));
   app.append(scr);
 
   const zones = GAMES.map(g => ({ id: g.id, title: g.title, icon: ZONE_ICON[g.id], titleText: () => label(g.title) }));
@@ -77,6 +78,7 @@ const hub = (() => {
   let helloI = 0;
   function talk() {
     mood(pofi, 'happy');
+    island && island.pofiPlay && island.pofiPlay('wave', { once: true });
     sfx.tap();
     say(HELLO[helloI++ % HELLO.length]);
   }
@@ -92,10 +94,10 @@ const hub = (() => {
         openGame(GAMES.find(g => g.id === id), cur);
       },
       onTreehouse: talk,
+      onPofi: talk,
     });
   }
 
-  pofiBtn.addEventListener('click', talk);
   albumBtn.addEventListener('click', () => { sfx.tap(); openAlbum(); });
   holdButton(parentBtn, 1500, openParent);
 
@@ -110,11 +112,17 @@ const hub = (() => {
       refreshStars();
       island.refreshBadgeNames();
       island.start();
-      if (first) setTimeout(() => { mood(pofi, 'happy'); say(HELLO[0]); helloI = 1; }, 900);
+      if (first) setTimeout(() => {
+        mood(pofi, 'happy');
+        island && island.pofiPlay && island.pofiPlay('wave', { once: true });
+        say(HELLO[0]); helloI = 1;
+      }, 1400);
     },
     hide() { island && island.stop(); scr.hidden = true; },
     back() { island && island.back(); },
     relabel() { island && island.refreshBadgeNames(); },
+    pofiPlay(n, o) { island && island.pofiPlay && island.pofiPlay(n, o); },
+    pofiTalk(on) { island && island.pofiTalk && island.pofiTalk(on); },
     debug() { return island && island.debug(); },
   };
 })();
@@ -308,6 +316,9 @@ function openParent() {
   document.body.append(ov);
   close.addEventListener('click', () => { sfx.tap(); ov.classList.add('out'); setTimeout(() => ov.remove(), 250); });
 }
+
+// Pofi konuşurken 3D ağzı oynasın
+onTalking(on => hub.pofiTalk && hub.pofiTalk(on));
 
 // ---------- Başlat ----------
 splash();

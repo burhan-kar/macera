@@ -44,6 +44,12 @@ Daha doğal Türkçe ses için: Ayarlar › Erişilebilirlik › Seslendirilen �
 
 ## Teknik
 
+- **3D varlıklar:** Pofi'nin ada üzerindeki modeli Blender'da üretilir. `tools/3d/pofi.py`
+  karakteri kurar, dört animasyonunu (idle, wave, jump, talk) yazar ve
+  `models/pofi.glb` olarak dışa aktarır (165 KB, ~6000 üçgen). Blender headless
+  çalışır: `pip install bpy` yeter, masaüstü Blender gerekmez. Oyunda
+  `src/island/pofi3d.js` modeli yükler; dosya yoksa ada yine de açılır.
+  Pofi her zaman kameranın ön tarafında durur ve konuşurken ağzı oynar.
 - Saf HTML/CSS/JS, `three.js` ile 3D ada. Tüm modeller ve çizimler kodla üretilir; hazır görsel kullanılmaz.
 - **Ses tasarımı:** 22 ses efekti ve 2 müzik döngüsü, `Tone.js` ile (FM sentez, marimba, çan, reverb, kompresör) `tools/sounds.js` tariflerinden üretilir. `npm run audio` komutu bunları Chromium'da offline render edip ffmpeg ile mp3'e çevirir ve `audio/` klasörüne yazar (toplam ~245 KB). Çalma anında örnekler kullanılır; dosya yüklenemezse koddaki sentez yedeği devreye girer.
 - Karakterler nefes alır, kulakları oynar, dokununca zıplar. Her sahnede uçan kuş/kelebek gibi hareketli dekor vardır; oyun geçişleri renkli perdeyle yapılır.
@@ -54,6 +60,7 @@ Daha doğal Türkçe ses için: Ayarlar › Erişilebilirlik › Seslendirilen �
 npm install
 npm run build          # src/ → app.js + sw.js
 npm run audio          # tools/sounds.js → audio/*.mp3 (Tone.js + ffmpeg)
+python3 tools/3d/pofi.py   # Blender → models/pofi.glb (animasyonlu 3D Pofi)
 npm run dev            # http://localhost:8080
 node tools/play.mjs <klasör> 390 844   # tüm oyunları otomatik oynatan test
 ```

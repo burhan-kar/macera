@@ -1,5 +1,5 @@
 // İnternetsiz çalışma: tüm dosyalar ilk açılışta önbelleğe alınır.
-const VERSION = 'macera-02bc9221c8';
+const VERSION = 'macera-4a3b067bd3';
 const FILES = [
   "./",
   "index.html",
@@ -36,6 +36,7 @@ const FILES = [
   "audio/tap.mp3",
   "audio/whoosh.mp3",
   "audio/wrong.mp3",
+  "models/pofi.glb",
   "voice/index.json"
 ];
 

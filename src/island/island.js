@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { loadPofi, facePofi } from './pofi3d.js';
 
 const C = {
   sand: '#FFD89C', sandPad: '#FFE9C4', grass: '#7CCB5E', grass2: '#5FB552', sea: '#1D9CAE', shallow: '#62D9D2',
@@ -417,7 +418,7 @@ const LANDMARKS = {
 };
 
 // ---------- Ana fonksiyon ----------
-export function createIsland({ canvas, badgeLayer, zones, onSelect, onTreehouse }) {
+export function createIsland({ canvas, badgeLayer, zones, onSelect, onTreehouse, onPofi }) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
   renderer.shadowMap.enabled = true;
@@ -456,6 +457,9 @@ export function createIsland({ canvas, badgeLayer, zones, onSelect, onTreehouse 
 
   buildGround(scene);
   const waves = buildWater(scene);
+
+  // Ağaç evin önünde duran 3D Pofi
+  const pofi = loadPofi(scene, { position: [0, 1.62, 15.6], scale: 1.45 });
 
   const center = treehouse();
   center.position.y = 1.55;
@@ -652,11 +656,12 @@ export function createIsland({ canvas, badgeLayer, zones, onSelect, onTreehouse 
     const r = canvas.getBoundingClientRect();
     ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
     ray.setFromCamera(ndc, camera);
-    const hits = ray.intersectObjects([center, ...zoneObjs.map(z => z.group)], true);
+    const hits = ray.intersectObjects([center, pofi.group, ...zoneObjs.map(z => z.group)], true);
     if (!hits.length) return;
     let o = hits[0].object;
-    while (o && !o.userData.zone && o !== center) o = o.parent;
-    if (o === center) onTreehouse && onTreehouse();
+    while (o && !o.userData.zone && o !== center && o !== pofi.group) o = o.parent;
+    if (o === pofi.group) { pofi.play('wave', { once: true }); (onPofi || onTreehouse) && (onPofi || onTreehouse)(); }
+    else if (o === center) onTreehouse && onTreehouse();
     else if (o) select(o.userData.zone);
   });
 
@@ -700,6 +705,14 @@ export function createIsland({ canvas, badgeLayer, zones, onSelect, onTreehouse 
     ship.rotation.y = ba + Math.PI;
     ship.rotation.z = Math.sin(t * 1.2) * 0.06;
     center.userData.flag.rotation.x = Math.sin(t * 3) * 0.25;
+    if (pofi.ready) {
+      // Pofi hep kameranın ön tarafında durur: ada dönse de çocuğu karşılar
+      const az = Math.atan2(camera.position.x - controls.target.x, camera.position.z - controls.target.z);
+      const R = 15.6;
+      pofi.group.position.set(Math.sin(az) * R, 1.62, Math.cos(az) * R);
+      pofi.update(dt);
+      facePofi(pofi.group, camera, dt);
+    }
     sunDisk.lookAt(camera.position);
 
     zoneObjs.forEach(z => {
@@ -758,6 +771,10 @@ export function createIsland({ canvas, badgeLayer, zones, onSelect, onTreehouse 
     },
     refreshBadgeNames,
     select,
+    /** Pofi'ye animasyon oynat: 'wave' | 'jump' | 'idle' */
+    pofiPlay(name, opts) { pofi.ready && pofi.play(name, opts); },
+    /** Konuşurken ağzı oynat */
+    pofiTalk(on) { pofi.ready && pofi.talk(on); },
   };
 }
 
