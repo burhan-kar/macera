@@ -1,165 +1,204 @@
 """Pofi'nin oyun içi 3D modeli: low-poly, dört animasyonlu, GLB olarak dışa aktarılır.
-Çalıştır:  python3 tools/3d/pofi.py
+
+    python3 tools/3d/pofi.py                 # models/pofi.glb
+    python3 tools/3d/pofi.py kontrol.png     # ayrıca her klipten kareler içeren kontrol görseli
+
+Kurallar: önce -Y'ye bakar, 1 birim = gövde yarıçapı. Ölçekler ağa işlenir (nesne ölçeği 1),
+kollar omuzdan döner. Mürekkep kontur burada yok: oyunda src/island/pofi3d.js ekler.
 """
 import bpy, math, os, sys
-from mathutils import Vector
+from mathutils import Matrix, Vector
 D, C = bpy.data, bpy.context
-OUT = os.path.join(os.path.dirname(__file__), "..", "..", "models", "pofi.glb")
+OUT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "models", "pofi.glb"))
 bpy.ops.wm.read_factory_settings(use_empty=True)
+C.scene.render.fps = 24
 
-# Renkler (lineer): oyunun paletiyle aynı
-INK=(0.055,0.027,0.11,1); CORAL=(1.0,0.175,0.09,1); PEACH=(1.0,0.52,0.36,1)
-GREEN=(0.18,0.62,0.22,1); WHITE=(0.95,0.95,0.95,1); PINK=(1.0,0.18,0.30,1)
 
-def mat(name, rgb, rough=0.6):
-    m=D.materials.new(name); m.use_nodes=True
-    b=m.node_tree.nodes["Principled BSDF"]
-    b.inputs["Base Color"].default_value=rgb
-    b.inputs["Roughness"].default_value=rough
-    b.inputs["Metallic"].default_value=0.0
+def renk(h):
+    """#RRGGBB → lineer RGBA"""
+    v = [int(h[i:i + 2], 16) / 255 for i in (1, 3, 5)]
+    return tuple(((c + 0.055) / 1.055) ** 2.4 if c > 0.04045 else c / 12.92 for c in v) + (1,)
+
+
+def mat(name, hexcode, rough):
+    m = D.materials.new(name); m.use_nodes = True
+    b = m.node_tree.nodes["Principled BSDF"]
+    b.inputs["Base Color"].default_value = renk(hexcode)
+    b.inputs["Roughness"].default_value = rough
+    b.inputs["Metallic"].default_value = 0.0
     return m
-M={k:mat(k,v) for k,v in dict(coral=CORAL,peach=PEACH,green=GREEN,white=WHITE,ink=INK,pink=PINK).items()}
 
-SEG, RING = 20, 11   # low-poly: web için
-def ball(r, loc, scale=(1,1,1), m='coral', seg=SEG, ring=RING, smooth=True):
-    bpy.ops.mesh.primitive_uv_sphere_add(radius=r, location=loc, segments=seg, ring_count=ring)
-    o=C.object; o.scale=scale
-    o.data.materials.append(M[m])
-    if smooth: bpy.ops.object.shade_smooth()
+
+M = {k: mat(k, h, r) for k, h, r in (
+    ("coral", "#FF7A5C", .62), ("peach", "#FFC2A8", .7), ("green", "#5BBA6F", .6), ("lime", "#7ACB5A", .6),
+    ("white", "#FFFFFF", .35), ("ink", "#3B2C5A", .4), ("pink", "#FF8FA3", .7), ("agiz", "#8E2C48", .6), ("dil", "#FF6F91", .6))}
+parts = {}
+
+
+def add(name, o, m):
+    o.name = o.data.name = name
+    o.data.materials.clear(); o.data.materials.append(M[m])
+    o.data.shade_smooth()
+    parts[name] = o
     return o
 
-parts={}
-parts['body']  = ball(1.0,(0,0,1.0),(1.0,0.92,1.05))
-parts['belly'] = ball(0.58,(0,-0.66,0.56),(1.0,0.30,0.66),'peach')
-parts['mouth'] = ball(0.19,(0,-0.88,0.95),(1.05,0.42,0.62),'ink')
-parts['tongue']= ball(0.095,(0,-0.95,0.90),(1.0,0.5,0.55),'pink')
-for sx,side in ((-1,'l'),(1,'r')):
-    parts[f'eye_{side}']   = ball(0.30,(0.34*sx,-0.80,1.28),(1,0.55,1.12),'white')
-    parts[f'pupil_{side}'] = ball(0.155,(0.355*sx,-0.94,1.26),(1,0.7,1.15),'ink')
-    parts[f'shine_{side}'] = ball(0.055,(0.30*sx,-1.00,1.36),(1,1,1),'white',12,7)
-    parts[f'cheek_{side}'] = ball(0.17,(0.70*sx,-0.66,0.95),(1,0.35,0.62),'pink',14,8)
-    parts[f'arm_{side}']   = ball(0.25,(0.95*sx,0.10,0.78),(0.72,0.72,1.05))
-    parts[f'foot_{side}']  = ball(0.34,(0.42*sx,-0.22,0.12),(1.0,1.25,0.45))
-# filiz
-bpy.ops.curve.primitive_bezier_curve_add(location=(0,0,2.0))
-stem=C.object; stem.name="stem"; stem.data.bevel_depth=0.045; stem.data.resolution_u=4
-stem.data.bevel_resolution=2
-p=stem.data.splines[0].bezier_points
-p[0].co=Vector((0,0,-0.1)); p[0].handle_left=Vector((0,0,-0.3)); p[0].handle_right=Vector((0,0,0.2))
-p[1].co=Vector((0.05,0,0.42)); p[1].handle_left=Vector((-0.02,0,0.2)); p[1].handle_right=Vector((0.1,0,0.6))
-stem.data.materials.append(M['ink'])
-parts['stem']=stem
-for sx,side,rot,sc in ((-1,'l',0.9,1.0),(1,'r',-0.75,0.85)):
-    lf = ball(0.34,(0.30*sx,0,2.46),(1,1,1),'green',16,9)
-    lf.rotation_euler=(0,rot,0.25*sx); lf.scale=(sc*1.0,0.2,sc*0.52)
-    parts[f'leaf_{side}']=lf
 
-# kök: tüm parçalar buna bağlanır, oyunda tek nesne gibi taşınır
-bpy.ops.object.empty_add(type='PLAIN_AXES', location=(0,0,0))
-root=C.object; root.name="Pofi"
-for name,o in parts.items():
-    o.name=name
-    o.parent=root
-    o.matrix_parent_inverse=root.matrix_world.inverted()
+def ball(name, r, loc, scale, m, seg=20, ring=12, shift=(0, 0, 0)):
+    """Ölçeği ve kaymayı ağa işler: nesnenin merkezi (dönme noktası) loc'ta kalır."""
+    bpy.ops.mesh.primitive_uv_sphere_add(radius=r, location=(0, 0, 0), segments=seg, ring_count=ring)
+    o = C.object
+    o.data.transform(Matrix.Translation(shift) @ Matrix.Diagonal((*scale, 1)))
+    o.location = loc
+    return add(name, o, m)
 
-# ---------- animasyonlar ----------
-def key(obj, frame, loc=None, rot=None, scl=None):
-    if loc is not None: obj.location=loc; obj.keyframe_insert("location", frame=frame)
-    if rot is not None: obj.rotation_euler=rot; obj.keyframe_insert("rotation_euler", frame=frame)
-    if scl is not None: obj.scale=scl; obj.keyframe_insert("scale", frame=frame)
 
-def start_action(obj, name):
-    if obj.animation_data is None: obj.animation_data_create()
-    a=D.actions.new(f"{name}_{obj.name}")
-    obj.animation_data.action=a
-    return a
+def tube(name, pts, w, m, origin):
+    """Yumuşak, yuvarlak uçlu çizgi (kaş, gülümseme, filiz sapı)"""
+    cu = D.curves.new(name, "CURVE"); cu.dimensions = "3D"
+    cu.bevel_depth = w; cu.bevel_resolution = 3; cu.resolution_u = 5; cu.use_fill_caps = True
+    sp = cu.splines.new("BEZIER"); sp.bezier_points.add(len(pts) - 1)
+    for p, q in zip(sp.bezier_points, pts):
+        p.co = Vector(q) - Vector(origin); p.handle_left_type = p.handle_right_type = "AUTO"
+    o = D.objects.new(name, cu); C.scene.collection.objects.link(o)
+    C.view_layer.update()
+    me = D.meshes.new_from_object(o.evaluated_get(C.evaluated_depsgraph_get()))
+    n = D.objects.new(name, me); D.objects.remove(o); C.scene.collection.objects.link(n)
+    n.location = origin
+    return add(name, n, m)
 
-def push(obj, track_name):
-    ad=obj.animation_data
-    if ad is None or ad.action is None: return
-    t=ad.nla_tracks.new(); t.name=track_name
-    t.strips.new(ad.action.name, 1, ad.action)
-    ad.action=None
 
-BASE={n:(tuple(o.location), tuple(o.rotation_euler), tuple(o.scale)) for n,o in parts.items()}
-BASE['Pofi']=((0,0,0),(0,0,0),(1,1,1))
-def reset():
-    for n,o in parts.items():
-        o.location, o.rotation_euler, o.scale = Vector(BASE[n][0]), Vector(BASE[n][1]), Vector(BASE[n][2])
-    root.location=Vector((0,0,0)); root.rotation_euler=Vector((0,0,0)); root.scale=Vector((1,1,1))
+def skin(x, z, lift=0.0):
+    """Gövde yüzeyinde (x, z) noktasının ön taraftaki derinliği"""
+    return -0.92 * math.sqrt(max(0, 1 - x * x - ((z - 1.0) / 1.05) ** 2)) - lift
 
-CLIPS={}
-def clip(name, fn, end):
-    reset()
-    used=fn()
-    for o in used: push(o, name)
-    CLIPS[name]=end
 
-# 1) idle — nefes alma ve hafif salınım
-def a_idle():
-    b=parts['body']; start_action(b,"idle"); start_action(root,"idle")
-    for f,s in ((1,(1.0,0.92,1.05)),(30,(1.03,0.95,1.01)),(60,(1.0,0.92,1.05))):
-        key(b,f,scl=s)
-    for f,z in ((1,0),(30,0.05),(60,0)):
-        key(root,f,loc=(0,0,z))
-    ll,lr=parts['leaf_l'],parts['leaf_r']
-    for o,amp in ((ll,0.12),(lr,-0.12)):
-        start_action(o,"idle"); r=list(BASE[o.name][1])
-        for f,k in ((1,0),(30,amp),(60,0)):
-            key(o,f,rot=(r[0],r[1],r[2]+k))
-    return [b,root,ll,lr]
-clip('idle', a_idle, 60)
+ball("body", 1.0, (0, 0, 1.0), (1.0, 0.92, 1.05), "coral", 32, 20)
+ball("belly", 0.58, (0, -0.66, 0.56), (1.0, 0.30, 0.66), "peach", 24, 14)
+tube("smile", [(x, skin(x, 0.80 - 0.10 * (1 - (x / .21) ** 2), .045), 0.80 - 0.10 * (1 - (x / .21) ** 2)) for x in (-.21, -.11, 0, .11, .21)], .032, "ink", (0, -.93, .74))
+ball("mouth", 0.18, (0, -0.915, 0.73), (1.0, 0.34, 0.86), "agiz", 20, 12)
+ball("tongue", 0.11, (0, -0.965, 0.665), (1.0, 0.30, 0.55), "dil", 14, 8)
+for sx, s in ((-1, "l"), (1, "r")):
+    ball(f"eye_{s}", 0.29, (0.33 * sx, -0.80, 1.27), (0.98, 0.55, 1.12), "white", 22, 14)
+    ball(f"pupil_{s}", 0.155, (0.315 * sx, -0.935, 1.25), (1, 0.62, 1.18), "ink", 16, 10)
+    ball(f"shine_{s}", 0.056, (0.315 * sx + 0.06, -1.018, 1.345), (1, 0.8, 1), "white", 10, 6)
+    ball(f"cheek_{s}", 0.17, (0.71 * sx, -0.655, 0.93), (1, 0.35, 0.62), "pink", 14, 8)
+    tube(f"brow_{s}", [((.17 + k * .19) * sx, skin((.17 + k * .19) * sx, z, .03), z) for k, z in ((0, 1.665), (1, 1.705), (2, 1.615))], .034, "ink", (.36 * sx, -.62, 1.67))
+    # kol: omuzdan döner; ağ, omuzdan aşağı sarkar
+    ball(f"arm_{s}", 0.25, (0.86 * sx, -0.10, 1.03), (0.74, 0.74, 1.28), "coral", 18, 12, (0, 0, -0.245))
+    ball(f"foot_{s}", 0.34, (0.42 * sx, -0.22, 0.12), (1.0, 1.25, 0.45), "coral", 18, 10)
+tube("stem", [(0, 0, 1.96), (-.012, 0, 2.18), (.045, 0, 2.40)], .046, "ink", (0, 0, 2.0))
+for sx, s, rot, k, m in ((-1, "l", 0.62, 1.0, "lime"), (1, "r", -0.62, 1.05, "green")):
+    # yaprak: sapa bağlandığı uçtan döner
+    ball(f"leaf_{s}", 0.34, (0.035, 0, 2.33 if s == "l" else 2.37), (k, 0.22, k * 0.50), m, 16, 10, (0.30 * k * sx, 0, 0))
+    parts[f"leaf_{s}"].rotation_euler = (0, rot, 0.18 * sx)
+REST = 0.5                                   # kolların dinlenme açısı (dışa doğru)
+for sx, s in ((-1, "l"), (1, "r")):
+    parts[f"arm_{s}"].rotation_euler = (0, -REST * sx, 0)
+for n in ("mouth", "tongue"):
+    parts[n].scale = (.01, .01, .01)         # ağız yalnızca konuşurken açılır
 
-# 2) wave — sağ kolu sallama, gövde hafif yana
-def a_wave():
-    ar=parts['arm_r']; start_action(ar,"wave")
-    base=BASE['arm_r'][1]
-    for f,k in ((1,0),(10,-1.1),(20,-0.6),(30,-1.1),(40,-0.6),(48,0)):
-        key(ar,f,rot=(base[0],base[1],base[2]+k))
-    start_action(root,"wave")
-    for f,k in ((1,0),(14,0.09),(34,0.09),(48,0)):
-        key(root,f,rot=(0,k,0))
-    b=parts['body']; start_action(b,"wave")
-    for f,s in ((1,(1.0,0.92,1.05)),(24,(1.02,0.94,1.03)),(48,(1.0,0.92,1.05))):
-        key(b,f,scl=s)
-    return [ar,root,b]
-clip('wave', a_wave, 48)
+root = D.objects.new("Pofi", None); C.scene.collection.objects.link(root)
+C.view_layer.update()
+for o in parts.values():
+    o.parent = root
 
-# 3) jump — çömelme, sıçrama, iniş
-def a_jump():
-    start_action(root,"jump"); b=parts['body']; start_action(b,"jump")
-    for f,z,s in ((1,0,(1.0,0.92,1.05)),(6,-0.12,(1.12,0.86,0.88)),
-                  (14,1.25,(0.9,1.0,1.18)),(22,1.45,(0.95,0.95,1.1)),
-                  (30,0,(1.14,0.88,0.86)),(36,0,(1.0,0.92,1.05))):
-        key(root,f,loc=(0,0,z)); key(b,f,scl=s)
-    for side,sx in (('l',-1),('r',1)):
-        a=parts[f'arm_{side}']; start_action(a,"jump"); br=BASE[f'arm_{side}'][1]
-        for f,k in ((1,0),(14,-1.3*1),(30,0.2),(36,0)):
-            key(a,f,rot=(br[0],br[1],br[2]+k*sx*-1))
-    return [root,b,parts['arm_l'],parts['arm_r']]
-clip('jump', a_jump, 36)
+# ---------- animasyonlar (24 kare/sn; her klip ayrı bir NLA izi) ----------
+REST_POSE = {o: (o.location.copy(), o.rotation_euler.copy(), o.scale.copy()) for o in [root, *parts.values()]}
 
-# 4) talk — ağız açılıp kapanma
-def a_talk():
-    m=parts['mouth']; t=parts['tongue']; start_action(m,"talk"); start_action(t,"talk")
-    bm=BASE['mouth'][2]; bt=BASE['tongue'][2]
-    seq=((1,0.45),(6,1.25),(12,0.6),(18,1.15),(24,0.5),(30,1.0),(36,0.45))
-    for f,k in seq:
-        key(m,f,scl=(bm[0],bm[1],bm[2]*k))
-        key(t,f,scl=(bt[0],bt[1],bt[2]*max(0.3,k*0.8)))
-    return [m,t]
-clip('talk', a_talk, 36)
 
-reset()
-C.scene.frame_end=60
+def clip(name, end, tracks):
+    """tracks: {nesne: {özellik: [(kare, (x,y,z)), ...]}}"""
+    for o, props in tracks.items():
+        o.animation_data_create()
+        o.animation_data.action = D.actions.new(f"{name}_{o.name}")
+        for prop, keys in props.items():
+            assert keys[0][0] == 1 and keys[-1][0] == end, (name, o.name, prop)
+            for f, v in keys:
+                setattr(o, prop, v); o.keyframe_insert(prop, frame=f)
+        t = o.animation_data.nla_tracks.new(); t.name = name
+        t.strips.new(name, 1, o.animation_data.action)
+        o.animation_data.action = None
+        o.location, o.rotation_euler, o.scale = (v.copy() for v in REST_POSE[o])
+    CLIPS[name] = end
+
+
+CLIPS = {}
+P = parts
+one = lambda *k: [(f, (s, s, s)) for f, s in k]
+sq = lambda *k: [(f, (x, x, z)) for f, x, z in k]                   # ez-uza
+yaw = lambda o, *k: [(f, (REST_POSE[o][1].x, a, REST_POSE[o][1].z)) for f, a in k]
+rise = lambda *k: [(f, (0, 0, z)) for f, z in k]
+arm = lambda s, *k: yaw(P[f"arm_{s}"], *[(f, -a * (1 if s == "r" else -1)) for f, a in k])
+
+# 1) idle: nefes, yaprak salınımı, göz kırpma
+blink = lambda: [(1, (1, 1, 1)), (68, (1, 1, 1)), (71, (1.04, 1, .06)), (73, (1.04, 1, .06)), (77, (1, 1, 1)), (96, (1, 1, 1))]
+clip("idle", 96, {
+    P["body"]: {"scale": sq((1, 1, 1), (24, 1.025, .97), (48, 1, 1), (72, 1.025, .97), (96, 1, 1))},
+    root: {"location": rise((1, 0), (24, .02), (48, 0), (72, .02), (96, 0))},
+    P["leaf_l"]: {"rotation_euler": yaw(P["leaf_l"], (1, .62), (32, .50), (64, .72), (96, .62))},
+    P["leaf_r"]: {"rotation_euler": yaw(P["leaf_r"], (1, -.62), (32, -.72), (64, -.50), (96, -.62))},
+    P["arm_l"]: {"rotation_euler": arm("l", (1, REST), (24, REST + .1), (48, REST), (72, REST + .1), (96, REST))},
+    P["arm_r"]: {"rotation_euler": arm("r", (1, REST), (24, REST + .1), (48, REST), (72, REST + .1), (96, REST))},
+    **{P[f"{n}_{s}"]: {"scale": blink()} for n in ("eye", "pupil", "shine") for s in "lr"}})
+
+# 2) wave: kol omuzdan kalkar ve sallanır, gövde öbür yana hafif eğilir
+clip("wave", 48, {
+    P["arm_r"]: {"rotation_euler": arm("r", (1, REST), (8, 2.65), (14, 2.05), (20, 2.65), (26, 2.05), (32, 2.65), (38, 2.2), (48, REST))},
+    P["arm_l"]: {"rotation_euler": arm("l", (1, REST), (10, REST + .25), (38, REST + .25), (48, REST))},
+    root: {"rotation_euler": [(1, (0, 0, 0)), (9, (0, -.10, 0)), (36, (0, -.10, 0)), (48, (0, 0, 0))],
+           "location": rise((1, 0), (9, .05), (14, 0), (20, .05), (26, 0), (32, .05), (48, 0))},
+    P["body"]: {"scale": sq((1, 1, 1), (8, .98, 1.03), (14, 1.02, .98), (20, .98, 1.03), (26, 1.02, .98), (32, .98, 1.03), (48, 1, 1))}})
+
+# 3) jump: çömelme, sıçrama, iniş
+clip("jump", 36, {
+    root: {"location": rise((1, 0), (6, 0), (15, 1.15), (19, 1.2), (28, 0), (36, 0))},
+    P["body"]: {"scale": sq((1, 1, 1), (6, 1.10, .86), (12, .92, 1.12), (19, .97, 1.05), (28, 1.12, .84), (32, .98, 1.03), (36, 1, 1))},
+    P["arm_l"]: {"rotation_euler": arm("l", (1, REST), (6, .2), (14, 2.5), (20, 2.3), (28, .7), (36, REST))},
+    P["arm_r"]: {"rotation_euler": arm("r", (1, REST), (6, .2), (14, 2.5), (20, 2.3), (28, .7), (36, REST))},
+    P["leaf_l"]: {"rotation_euler": yaw(P["leaf_l"], (1, .62), (12, -.15), (22, 1.0), (30, .3), (36, .62))},
+    P["leaf_r"]: {"rotation_euler": yaw(P["leaf_r"], (1, -.62), (12, .15), (22, -1.0), (30, -.3), (36, -.62))}})
+
+# 4) talk: gülümseme çizgisi yerini açılıp kapanan ağza bırakır
+seq = ((1, .35), (4, 1.0), (7, .5), (10, 1.12), (14, .4), (17, .9), (20, .6), (24, 1.1), (28, .45), (32, .95), (36, .35))
+clip("talk", 36, {
+    P["smile"]: {"scale": one((1, .01), (36, .01))},
+    P["mouth"]: {"scale": [(f, (.75 + k * .25, 1, k)) for f, k in seq]},
+    P["tongue"]: {"scale": [(f, (.75 + k * .25, 1, max(.25, k * .9))) for f, k in seq]}})
+
 # ---------- dışa aktar ----------
-for o in C.scene.objects: o.select_set(True)
-bpy.ops.export_scene.gltf(filepath=os.path.abspath(OUT), export_format='GLB',
-                          export_animations=True, export_animation_mode='NLA_TRACKS',
-                          export_apply=True, export_yup=True)
-tris=sum(len(o.data.loop_triangles) if o.type=='MESH' else 0 for o in C.scene.objects)
-for o in C.scene.objects:
-    if o.type=='MESH': o.data.calc_loop_triangles()
-tris=sum(len(o.data.loop_triangles) for o in C.scene.objects if o.type=='MESH')
-print(f"CLIPS={CLIPS}")
-print(f"TRIS={tris}  GLB={os.path.getsize(os.path.abspath(OUT))//1024}KB")
+C.scene.frame_start, C.scene.frame_end = 1, 96
+C.scene.frame_set(1)
+bpy.ops.object.select_all(action="SELECT")
+bpy.ops.export_scene.gltf(filepath=OUT, export_format="GLB", export_animations=True, export_animation_mode="NLA_TRACKS",
+                          export_apply=True, export_yup=True, export_optimize_animation_size=False)
+tris = 0
+for o in parts.values():
+    o.data.calc_loop_triangles(); tris += len(o.data.loop_triangles)
+print(f"KLIPLER={CLIPS}  UCGEN={tris}  GLB={os.path.getsize(OUT) // 1024} KB")
+
+# ---------- kontrol görseli: her klipten kareler ----------
+if len(sys.argv) > 1:
+    sc = C.scene
+    sc.render.engine = "CYCLES"; sc.cycles.samples = 12; sc.render.resolution_x = sc.render.resolution_y = 300
+    sc.view_settings.view_transform = "Standard"
+    sc.world = D.worlds.new("w"); sc.world.use_nodes = True
+    sc.world.node_tree.nodes["Background"].inputs[0].default_value = (.55, .75, .95, 1)
+    sun = D.objects.new("gunes", D.lights.new("gunes", "SUN")); sun.data.energy = 2.6; sun.rotation_euler = (.7, .25, .3); sc.collection.objects.link(sun)
+    cam = D.objects.new("kamera", D.cameras.new("kamera")); cam.data.lens = 50; cam.location = (0, -9.2, 1.75); cam.rotation_euler = (1.545, 0, 0)
+    sc.collection.objects.link(cam); sc.camera = cam
+    shots = [("idle", 1), ("idle", 72), ("wave", 8), ("wave", 14), ("wave", 20), ("jump", 6), ("jump", 18), ("jump", 28), ("talk", 4), ("talk", 7), ("talk", 10), ("talk", 14)]
+    paths = []
+    for i, (name, f) in enumerate(shots):
+        for o in [root, *parts.values()]:
+            for t in (o.animation_data.nla_tracks if o.animation_data else []):
+                t.mute = t.name != name
+            if not (o.animation_data and any(t.name == name for t in o.animation_data.nla_tracks)):
+                o.location, o.rotation_euler, o.scale = (v.copy() for v in REST_POSE[o])
+        sc.frame_set(f)
+        paths.append(f"/tmp/pofi_{i:02d}.png"); sc.render.filepath = paths[-1]
+        bpy.ops.render.render(write_still=True)
+    from PIL import Image
+    w = Image.new("RGB", (300 * 6, 300 * 2))
+    for i, p in enumerate(paths):
+        w.paste(Image.open(p).convert("RGB"), (300 * (i % 6), 300 * (i // 6)))
+    w.save(sys.argv[1]); print("kontrol:", sys.argv[1], [f"{n}{f}" for n, f in shots])

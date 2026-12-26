@@ -5,9 +5,22 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 
 const CLIPS = ['idle', 'wave', 'jump', 'talk'];
 
+// Mürekkep kontur: her parçanın biraz büyütülmüş, yalnızca arka yüzü çizilen kopyası.
+// Kalınlık görüş uzayında eklenir; böylece yassı parçalarda da eşit görünür.
+const OUTLINED = /^(body|arm|foot|eye|leaf)/;
+const inkMat = new THREE.MeshBasicMaterial({ color: 0x3B2C5A, side: THREE.BackSide });
+inkMat.onBeforeCompile = (sh) => {
+  sh.vertexShader = sh.vertexShader.replace('#include <project_vertex>', `
+    vec4 mvPosition = modelViewMatrix * vec4(transformed, 1.0);
+    mvPosition.xyz += normalize(normalMatrix * normal) * 0.055;
+    gl_Position = projectionMatrix * mvPosition;`);
+};
+
 export function loadPofi(scene, { position = [0, 0, 0], scale = 0.55, onReady } = {}) {
   const group = new THREE.Group();
   group.position.set(...position);
+  group.rotation.order = 'YXZ';
+  group.rotation.x = -0.62;          // kamera yukarıdan baktığı için yüzünü yukarı kaldırır
   scene.add(group);
 
   const api = {
@@ -32,7 +45,14 @@ export function loadPofi(scene, { position = [0, 0, 0], scale = 0.55, onReady } 
           if (o.material) o.material.flatShading = false;
         }
       });
+      const solid = [];
+      model.traverse(o => { if (o.isMesh && OUTLINED.test(o.name)) solid.push(o); });
+      solid.forEach(o => o.add(new THREE.Mesh(o.geometry, inkMat)));
       group.add(model);
+
+      // Dosya konuşma klibinin ilk karesiyle kaydedildiği için dinlenme yüzünü burada kur
+      model.getObjectByName('smile')?.scale.setScalar(1);
+      for (const n of ['mouth', 'tongue']) model.getObjectByName(n)?.scale.setScalar(0.01);
 
       const mixer = new THREE.AnimationMixer(model);
       const actions = {};
@@ -61,8 +81,7 @@ export function loadPofi(scene, { position = [0, 0, 0], scale = 0.55, onReady } 
           const back = (e) => {
             if (e.action !== act) return;
             mixer.removeEventListener('finished', back);
-            currentName = null;
-            play('idle', { fade: 0.3 });
+            if (currentName === name) play('idle', { fade: 0.3 });
           };
           mixer.addEventListener('finished', back);
         }
@@ -77,9 +96,16 @@ export function loadPofi(scene, { position = [0, 0, 0], scale = 0.55, onReady } 
       }
 
       api.ready = true;
+      /** Test için: etkin klip ve ağırlıklar */
+      api.state = () => ({ current: currentName,
+        weights: Object.fromEntries(Object.entries(actions).map(([k, a]) => [k, a.isRunning() || a.paused ? +a.getEffectiveWeight().toFixed(2) : 0])),
+        arm: +model.getObjectByName('arm_r').quaternion.angleTo(new THREE.Quaternion()).toFixed(2),
+        mouth: +model.getObjectByName('mouth').scale.y.toFixed(2), smile: model.getObjectByName('smile').visible ? 1 : 0 });
       api.play = play;
       api.talk = (on) => {
         if (!talkAction) return;
+        const smile = model.getObjectByName('smile');
+        if (smile) smile.visible = !on;   // gülümseme yerini açılan ağza bırakır
         talkAction.setEffectiveWeight(on ? 1 : 0);
         if (on) talkAction.reset().play();
       };

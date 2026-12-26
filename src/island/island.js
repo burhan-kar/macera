@@ -459,7 +459,7 @@ export function createIsland({ canvas, badgeLayer, zones, onSelect, onTreehouse,
   const waves = buildWater(scene);
 
   // Ağaç evin önünde duran 3D Pofi
-  const pofi = loadPofi(scene, { position: [0, 1.62, 15.6], scale: 1.45 });
+  const pofi = loadPofi(scene, { position: [0, 1.62, 15.6], scale: 1.8 });
 
   const center = treehouse();
   center.position.y = 1.55;
@@ -760,6 +760,7 @@ export function createIsland({ canvas, badgeLayer, zones, onSelect, onTreehouse,
       }
     },
     stop() { running = false; cancelAnimationFrame(raf); },
+    pofiState() { const v = pofi.group.position.clone(); v.y += 1.4; v.project(camera); return pofi.ready ? { ...pofi.state(), x: (v.x + 1) / 2, y: (1 - v.y) / 2 } : null; },
     debug() { const v = new THREE.Vector3(0, 1.5, 0).project(camera); return { c: [v.x, v.y], cam: camera.position.toArray().map(n => +n.toFixed(1)), t: controls.target.toArray(), fov: camera.fov, aspect: camera.aspect }; },
     /** Oyundan dönüşte kamerayı adaya geri çek */
     back() {

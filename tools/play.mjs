@@ -5,7 +5,7 @@ const b = await chromium.launch({ args: ['--use-gl=angle','--use-angle=swiftshad
 const p = await b.newPage({ viewport: { width: +w, height: +h }, deviceScaleFactor: 2, hasTouch: true });
 const errs = [];
 p.on('console', m => m.type() === 'error' && errs.push('console: ' + m.text()));
-p.on('pageerror', e => errs.push('pageerror: ' + e.message));
+p.on('pageerror', e => errs.push('pageerror: ' + e.message + ' ' + (e.stack||'').slice(0,600)));
 await p.goto('http://localhost:8080/');
 await p.click('.btn-start');
 await p.evaluate(() => { window.__macera.store.settings.voice = false; });

@@ -1,5 +1,5 @@
 // İnternetsiz çalışma: tüm dosyalar ilk açılışta önbelleğe alınır.
-const VERSION = 'macera-4a3b067bd3';
+const VERSION = 'macera-9cd013d87f';
 const FILES = [
   "./",
   "index.html",
@@ -7,7 +7,7 @@ const FILES = [
   "app.js",
   "manifest.webmanifest",
   "fonts/fredoka-latin-ext-wght-normal.woff2",
-  "fonts/fredoka-latin-wght-normal.woff2",
+  "fonts/fredoka-tr-wght-normal.woff2",
   "icons/apple-touch-icon.png",
   "icons/icon-192.png",
   "icons/icon-512.png",

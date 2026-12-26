@@ -62,7 +62,7 @@ export default {
         if (caught >= PER) {
           ti++; caught = 0;
           holes.forEach(down);
-          if (ti >= targets.length) { ctx.later(() => ctx.finish(), 700); return; }
+          if (ti >= targets.length) { paused = true; ctx.later(() => ctx.finish(), 700); return; }
           paused = true;
           ctx.later(() => { setTarget(); paused = false; }, 900);
         }

@@ -124,6 +124,7 @@ const hub = (() => {
     pofiPlay(n, o) { island && island.pofiPlay && island.pofiPlay(n, o); },
     pofiTalk(on) { island && island.pofiTalk && island.pofiTalk(on); },
     debug() { return island && island.debug(); },
+    pofiState() { return island && island.pofiState(); },
   };
 })();
 
@@ -312,7 +313,7 @@ function openParent() {
       h('div', { class: 'parent-stats' },
         h('span', {}, `Yıldız: ${store.stars}`), h('span', {}, `Çıkartma: ${store.stickers.length}/${ANIMALS.length}`)),
       reset,
-      h('p', { class: 'hint' }, 'Sesler cihazın kendi konuşma sesini kullanır. iPhone’da daha doğal ses için: Ayarlar › Erişilebilirlik › Seslendirilen İçerik › Sesler › Türkçe’den “Gelişmiş” bir ses indirin.')));
+      h('p', { class: 'hint' }, 'Cümlelerin çoğu hazır kayıttan okunur; kaydı olmayanlarda cihazın kendi sesi kullanılır. “Konuşma hızı” yalnızca cihaz sesini etkiler.')));
   document.body.append(ov);
   close.addEventListener('click', () => { sfx.tap(); ov.classList.add('out'); setTimeout(() => ov.remove(), 250); });
 }
