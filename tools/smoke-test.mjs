@@ -12,12 +12,14 @@ const index = new Set(JSON.parse(readFileSync('voice/index.json', 'utf8')));
 
 const b = await chromium.launch({ ...(process.env.CHROME ? { channel: 'chrome' } : {}), args: ['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--autoplay-policy=no-user-gesture-required'] });
 const p = await b.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true });
-const errors = [], badReq = [], clips = new Map();
+const errors = [], badReq = [], clips = new Map(), real = new Map();
 p.on('pageerror', e => errors.push('pageerror: ' + e.message));
 p.on('console', m => { if (m.type() === 'error') errors.push('console: ' + m.text()); });
 p.on('response', r => {
   const u = r.url();
   if (u.includes('/voice/') && u.endsWith('.mp3')) clips.set(u, r.status());
+  const g = u.match(/audio\/((?:hayvan|arac|hava)-[a-z]+)\.mp3/);
+  if (g) real.set(g[1], r.status());
   if (r.status() >= 400) badReq.push(r.status() + ' ' + u);
 });
 await p.addInitScript(() => { window.__lines = []; window.__collectVoice = o => window.__lines.push(o); });
@@ -51,6 +53,7 @@ for (const o of lines) for (const t of splitSentences(o.text)) if (o.lang === la
 const missing = [...said].filter(t => !index.has(clipKey(lang, t)));
 const okClips = [...clips.values()].filter(s => s < 400).length;
 console.log(`oyun ${GAMES.length}, söylenen ${lang} cümle ${said.size}, klibi eksik ${missing.length}, indirilen klip ${okClips}/${clips.size}`);
+console.log(`gerçek ses: ${[...real].map(([k, v]) => v < 400 ? k : k + '!' + v).join(', ') || 'yok'}`);
 missing.slice(0, 20).forEach(t => console.log('  eksik:', t));
 errors.forEach(e => console.log('  HATA', e));
 badReq.forEach(e => console.log('  İSTEK', e));

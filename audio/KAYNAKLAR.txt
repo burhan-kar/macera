@@ -1,0 +1,21 @@
+Gerçek hayvan, araç ve hava sesleri (tools/real-sfx.mjs ile kırpılıp eşitlendi).
+Hepsi CC0 1.0 (kamu malı): ticari kullanım serbest, isim belirtmek zorunlu değil; teşekkür olarak listeleniyor.
+
+hayvan-kedi.mp3 — "Small mewing of a cat" — Joseph Sardin / BigSoundBank.com — CC0 1.0 — https://bigsoundbank.com/sound-0098.html
+hayvan-kopek.mp3 — "Barking Dogs" — Joseph Sardin / BigSoundBank.com — CC0 1.0 — https://bigsoundbank.com/sound-0288.html
+hayvan-kurbaga.mp3 — "One frog" — Joseph Sardin / BigSoundBank.com — CC0 1.0 — https://bigsoundbank.com/sound-0819.html
+hayvan-ordek.mp3 — "Ducks" — Joseph Sardin / BigSoundBank.com — CC0 1.0 — https://bigsoundbank.com/sound-0276.html
+hayvan-fil.mp3 — "Elephant voice - trumpeting" — Wikimedia Commons — CC0 1.0 — https://commons.wikimedia.org/wiki/File:Elephant_voice_-_trumpeting.ogg
+arac-araba.mp3 — "Car Horn" — Wikimedia Commons — CC0 1.0 — https://commons.wikimedia.org/wiki/File:Car_Horn.wav
+arac-otobus.mp3 — "Bus horns" — Joseph Sardin / BigSoundBank.com — CC0 1.0 — https://bigsoundbank.com/sound-3593.html
+arac-itfaiye.mp3 — "Gendarmerie, Outdoor Siren (iki tonlu siren)" — Joseph Sardin / BigSoundBank.com — CC0 1.0 — https://bigsoundbank.com/sound-0886.html
+arac-ucak.mp3 — "Passage of Small Propeller Plane" — Joseph Sardin / BigSoundBank.com — CC0 1.0 — https://bigsoundbank.com/sound-2478.html
+arac-gemi.mp3 — "Cruise ship Albatros ship horn" — Wikimedia Commons — CC0 1.0 — https://commons.wikimedia.org/wiki/File:Cruise_ship_Albatros_ship_horn.ogg
+arac-tren.mp3 — "Steam locomotive, stop (düdük)" — Joseph Sardin / BigSoundBank.com — CC0 1.0 — https://bigsoundbank.com/sound-3015.html
+arac-helikopter.mp3 — "Helicopter (Transition)" — Joseph Sardin / BigSoundBank.com — CC0 1.0 — https://bigsoundbank.com/sound-0113.html
+hava-gunesli.mp3 — "Forest (kuş sesleri)" — Joseph Sardin / BigSoundBank.com — CC0 1.0 — https://bigsoundbank.com/sound-0100.html
+hava-yagmurlu.mp3 — "Rain Under an Umbrella" — Joseph Sardin / BigSoundBank.com — CC0 1.0 — https://bigsoundbank.com/sound-2679.html
+hava-karli.mp3 — "Wind in Tall Grass (hafif rüzgâr)" — Joseph Sardin / BigSoundBank.com — CC0 1.0 — https://bigsoundbank.com/sound-0908.html
+hava-bulutlu.mp3 — "Countryside" — Joseph Sardin / BigSoundBank.com — CC0 1.0 — https://bigsoundbank.com/sound-0097.html
+hava-ruzgarli.mp3 — "Strong Wind in a Village" — Joseph Sardin / BigSoundBank.com — CC0 1.0 — https://bigsoundbank.com/sound-0625.html
+hava-firtinali.mp3 — "Thunder and Rain on Car Windshield" — Joseph Sardin / BigSoundBank.com — CC0 1.0 — https://bigsoundbank.com/sound-1296.html

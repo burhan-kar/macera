@@ -1,4 +1,5 @@
 // Yapboz: hayvan resminin parçalarını yerine sürükle
+import { playReal } from '../core/audio.js';
 import { ANIMALS, animalSVG } from '../core/art.js';
 import { h, sample, shuffle, wait, draggable, flyInto } from '../core/ui.js';
 import { sfx } from '../core/sfx.js';
@@ -66,6 +67,7 @@ export default {
         board.classList.add('done');
         ctx.good(board);
         await Promise.all([ctx.say({ tr: `${a.name.tr}! ${a.sound.tr}`, en: `${a.name.en}! ${a.sound.en}` }), wait(1600)]);
+        if (ctx.alive()) await playReal(`hayvan-${a.id}`);
         level++;
         play();
       }

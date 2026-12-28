@@ -1,4 +1,5 @@
 // Araçlar: sesinden ve adından aracı tanı
+import { playReal, stopReal } from '../core/audio.js';
 import { VEHICLES, vehicleSVG } from '../core/art2.js';
 import { h, sample, shuffle, wait } from '../core/ui.js';
 import { label } from '../core/voice.js';
@@ -35,12 +36,14 @@ export default {
             cap.textContent = label(v.name);
             b.classList.add('win', 'drive');
             cards.forEach(c => c !== b && c.classList.add('fade'));
+            stopReal();
             sfx.whoosh();
             ctx.good(b);
             await Promise.all([
               ctx.say({ tr: `${v.name.tr}! ${v.sound.tr}`, en: `${v.name.en}! ${v.sound.en}` }, v.name),
               wait(1500),
             ]);
+            if (ctx.alive()) await playReal(`arac-${v.id}`);
             round++;
             ctx.later(next, 300);
           } else {
@@ -52,7 +55,9 @@ export default {
       });
 
       ctx.board.replaceChildren(h('div', { class: `choices n${count}` }, cards));
-      ctx.prompt({ tr: `${target.acc.tr} bul! ${target.sound.tr}`, en: `Find ${target.acc.en}! ${target.sound.en}` }, target.name);
+      // Yönergeden sonra aracın gerçek sesi: çocuk sesinden de tanısın
+      ctx.prompt({ tr: `${target.acc.tr} bul! ${target.sound.tr}`, en: `Find ${target.acc.en}! ${target.sound.en}` }, target.name)
+        .then(() => { if (ctx.alive() && !locked) playReal(`arac-${target.id}`, { vol: 0.8 }); });
     }
     next();
   },

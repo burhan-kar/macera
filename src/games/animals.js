@@ -1,4 +1,5 @@
 // Hayvanlar: söylenen hayvanı bul, adını ve sesini öğren
+import { playReal } from '../core/audio.js';
 import { ANIMALS, animalSVG } from '../core/art.js';
 import { h, sample, shuffle, wait } from '../core/ui.js';
 import { label, subLabel } from '../core/voice.js';
@@ -49,6 +50,7 @@ export default {
               ctx.say({ tr: `${a.name.tr}! ${a.sound.tr}`, en: `${a.name.en}! ${a.sound.en}` }),
               wait(1300),
             ]);
+            if (ctx.alive()) await playReal(`hayvan-${a.id}`);
             c3.idle?.();
             round++;
             ctx.later(next, 350);

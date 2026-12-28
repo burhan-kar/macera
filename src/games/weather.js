@@ -1,4 +1,5 @@
 // Hava Durumu: havaya uygun giysiyi Pofi'ye sürükle
+import { playReal, stopReal } from '../core/audio.js';
 import { WEATHER, WEATHER_WEAR, CLOTHES, weatherSVG, clothesSVG } from '../core/art2.js';
 import { mascotSVG } from '../core/art.js';
 import { h, sample, shuffle, wait, draggable, flyInto } from '../core/ui.js';
@@ -83,8 +84,12 @@ export default {
       buttons.forEach(b => draggable(b, { targets: () => [pofi], onDrop: el => give(el), tap: el => give(el) }));
 
       ctx.board.replaceChildren(h('div', { class: 'wx-wrap' }, stage, tray));
+      // Havanın gerçek sesi (kuşlar, yağmur, rüzgâr, gök gürültüsü) yönergenin altında çalar
+      stopReal();
+      playReal(`hava-${w.id}`, { vol: 0.9 });
       ctx.prompt({ tr: `${LOC[w.id].tr} Pofi ne giysin?`, en: `${LOC[w.id].en} What should Pofi wear?` }, w.name);
     }
     next();
+    return () => stopReal();
   },
 };

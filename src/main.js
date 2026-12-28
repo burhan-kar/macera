@@ -7,6 +7,7 @@ import { onTalking } from './core/voice.js';
 import { sfx, unlockAudio } from './core/sfx.js';
 import { playMusic, startAmbience, stopAmbience, refreshMusic, buzz, HAPTIC } from './core/music.js';
 import { sceneLayer, curtain } from './core/scene.js';
+import { stopReal } from './core/audio.js';
 import { store, save, addStars, markPlayed, resetProgress } from './core/store.js';
 
 import animals from './games/animals.js';
@@ -219,6 +220,7 @@ function openGame(game, cur = null) {
     alive = false;
     cleanup();
     stopVoice();
+    stopReal();
     if (instant) { scr.remove(); return; }
     hub.show();
     hub.back();

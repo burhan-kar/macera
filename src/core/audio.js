@@ -139,6 +139,61 @@ export function duck(on) {
   musicBus.gain.setTargetAtTime(on ? 0.34 : 1, ctx.currentTime, 0.18);
 }
 
+// ---------- Gerçek kayıtlar: hayvan, araç, hava (ilk istekte iner) ----------
+// audio/ içinde dosyası olanlar (tools/real-sfx.mjs üretir); listede olmayan sessizce atlanır
+export const REAL = new Set([
+  'hayvan-kedi', 'hayvan-kopek', 'hayvan-kurbaga', 'hayvan-ordek', 'hayvan-fil',
+  'arac-araba', 'arac-otobus', 'arac-itfaiye', 'arac-ucak', 'arac-gemi', 'arac-tren', 'arac-helikopter',
+  'hava-gunesli', 'hava-yagmurlu', 'hava-karli', 'hava-bulutlu', 'hava-ruzgarli', 'hava-firtinali',
+]);
+const lazy = new Map();       // ad → Promise<AudioBuffer|null>
+const live = new Set();       // çalan gerçek sesler
+
+function loadReal(name) {
+  let p = lazy.get(name);
+  if (!p) {
+    p = fetch(`audio/${name}.mp3`)
+      .then(r => (r.ok ? r.arrayBuffer() : null))
+      .then(b => b && ctx.decodeAudioData(b))
+      .catch(() => null);
+    lazy.set(name, p);
+  }
+  return p;
+}
+
+/** Gerçek ses kaydını çalar; bitince (ya da susturulunca) çözülür. Dosya yoksa sessizce geçer. */
+export async function playReal(name, { vol = 1 } = {}) {
+  if (!ctx || !sfxBus || !store.settings.sound || !REAL.has(name)) return;
+  const buf = await loadReal(name);
+  if (!buf || !store.settings.sound) return;
+  const src = ctx.createBufferSource();
+  src.buffer = buf;
+  const g = ctx.createGain();
+  g.gain.value = vol;
+  src.connect(g).connect(sfxBus);
+  const item = { src, g };
+  live.add(item);
+  duck(true);
+  await new Promise(done => {
+    item.done = done;
+    src.onended = done;
+    src.start();
+  });
+  live.delete(item);
+  if (!live.size) duck(false);
+}
+
+/** Çalan gerçek sesleri yumuşakça susturur (oyundan çıkınca, tur değişince). */
+export function stopReal() {
+  if (!ctx) return;
+  const now = ctx.currentTime;
+  for (const it of live) {
+    it.g.gain.cancelScheduledValues(now);
+    it.g.gain.setTargetAtTime(0, now, 0.08);
+    try { it.src.stop(now + 0.35); } catch { /* yok say */ }
+  }
+}
+
 // ---------- Ambiyans: ara sıra kuş sesi ----------
 let ambTimer = null;
 export function startAmbience() {
