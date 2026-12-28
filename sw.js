@@ -1,5 +1,5 @@
 // İnternetsiz çalışma: tüm dosyalar ilk açılışta önbelleğe alınır.
-const VERSION = 'macera-12f08dac46';
+const VERSION = 'macera-f94a752970';
 const FILES = [
   "./",
   "index.html",
