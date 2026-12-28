@@ -2,6 +2,7 @@
 import { ANIMALS, animalSVG } from '../core/art.js';
 import { h, sample, shuffle, wait } from '../core/ui.js';
 import { label, subLabel } from '../core/voice.js';
+import { mountCreature, preloadCreatures } from '../core/creatures3d.js';
 
 export default {
   id: 'hayvanlar',
@@ -11,9 +12,13 @@ export default {
     const ROUNDS = 8;
     const order = shuffle(ANIMALS);
     let round = 0;
+    let live = [];          // bu turdaki 3D hayvanlar
+    const clear3d = () => { live.forEach(c => c.dispose()); live = []; };
+    preloadCreatures(ANIMALS.map(a => a.id));
 
     function next() {
       if (!ctx.alive()) return;
+      clear3d();
       if (round >= ROUNDS) return ctx.finish();
       ctx.progress(round, ROUNDS);
       const count = round < 2 ? 2 : round < 6 ? 3 : 4;
@@ -29,6 +34,8 @@ export default {
           'aria-label': label(a.name),
           html: animalSVG(a.id),
         }, cap);
+        const c3 = mountCreature(b, a.id);
+        live.push(c3);
         b.addEventListener('click', async () => {
           if (locked) return;
           if (a === target) {
@@ -37,10 +44,12 @@ export default {
             b.classList.add('win');
             cards.forEach(c => c !== b && c.classList.add('fade'));
             ctx.good(b);
+            c3.play('happy').then(() => ctx.alive() && c3.play('talk', { loop: true }));
             await Promise.all([
               ctx.say({ tr: `${a.name.tr}! ${a.sound.tr}`, en: `${a.name.en}! ${a.sound.en}` }),
               wait(1300),
             ]);
+            c3.idle?.();
             round++;
             ctx.later(next, 350);
           } else {
@@ -55,5 +64,6 @@ export default {
       ctx.prompt({ tr: `${target.acc.tr} bul!`, en: `Find ${target.acc.en}!` }, target.name);
     }
     next();
+    return clear3d;
   },
 };

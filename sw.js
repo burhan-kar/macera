@@ -1,5 +1,5 @@
 // İnternetsiz çalışma: tüm dosyalar ilk açılışta önbelleğe alınır.
-const VERSION = 'macera-204de06097';
+const VERSION = 'macera-12f08dac46';
 const FILES = [
   "./",
   "index.html",
@@ -36,7 +36,19 @@ const FILES = [
   "audio/tap.mp3",
   "audio/whoosh.mp3",
   "audio/wrong.mp3",
+  "models/aslan.glb",
+  "models/ayi.glb",
+  "models/fil.glb",
+  "models/inek.glb",
+  "models/kedi.glb",
+  "models/kopek.glb",
+  "models/koyun.glb",
+  "models/kurbaga.glb",
+  "models/maymun.glb",
+  "models/ordek.glb",
+  "models/panda.glb",
   "models/pofi.glb",
+  "models/tavsan.glb",
   "voice/index.json"
 ];
 

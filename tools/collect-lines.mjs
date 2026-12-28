@@ -6,12 +6,14 @@ const GAMES = ['hayvanlar','balonlar','sayilar','sekiller','hafiza','muzik','boy
 const seen = new Map();
 if (existsSync(out)) JSON.parse(readFileSync(out, 'utf8')).forEach(o => seen.set(o.key, o));
 
-const b = await chromium.launch({ args: ['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader'] });
+// CHROME=1: Playwright tarayıcısı yerine kurulu Google Chrome; BASE: oyunun adresi
+const BASE = process.env.BASE || 'http://localhost:8080/';
+const b = await chromium.launch({ ...(process.env.CHROME ? { channel: 'chrome' } : {}), args: ['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader'] });
 for (let r = 0; r < +rounds; r++) {
   for (const lang of ['tr', 'en']) {
     const p = await b.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true });
     await p.addInitScript(() => { window.__lines = []; window.__collectVoice = o => window.__lines.push(o); });
-    await p.goto('http://localhost:8080/');
+    await p.goto(BASE);
     await p.click('.btn-start');
     await p.evaluate(l => { window.__macera.store.settings.voice = false; window.__macera.store.settings.lang = l; }, lang);
     await p.waitForTimeout(1500);

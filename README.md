@@ -52,6 +52,7 @@ Daha doğal Türkçe ses için: Ayarlar › Erişilebilirlik › Seslendirilen �
   Pofi her zaman kameranın ön tarafında durur ve konuşurken ağzı oynar.
 - Saf HTML/CSS/JS, `three.js` ile 3D ada. Tüm modeller ve çizimler kodla üretilir; hazır görsel kullanılmaz.
 - **Ses tasarımı:** 22 ses efekti ve 2 müzik döngüsü, `Tone.js` ile (FM sentez, marimba, çan, reverb, kompresör) `tools/sounds.js` tariflerinden üretilir. `npm run audio` komutu bunları Chromium'da offline render edip ffmpeg ile mp3'e çevirir ve `audio/` klasörüne yazar (toplam ~245 KB). Çalma anında örnekler kullanılır; dosya yüklenemezse koddaki sentez yedeği devreye girer.
+- **3D hayvanlar:** Hayvanlar oyunundaki 12 hayvan Blender'da kodla üretilir (`tools/3d/ortak.py` ortak kalıp, `tools/3d/hayvanlar.py` her hayvanın tarifi) ve `models/<id>.glb` olarak yazılır. Her birinin üç animasyonu var: bekleme, sevinç zıplaması, konuşma. Oyunda tek bir WebGL çizici hepsini kartlara çizer (`src/core/creatures3d.js`); model yüklenemezse kart eski SVG çizimle çalışır.
 - Karakterler nefes alır, kulakları oynar, dokununca zıplar. Her sahnede uçan kuş/kelebek gibi hareketli dekor vardır; oyun geçişleri renkli perdeyle yapılır.
 - Yazı tipi: Fredoka (SIL Open Font License, `fonts/OFL.txt`).
 - Kaynak kod `src/` içinde; yayınlanan dosyalar `app.js` ve `sw.js` derlemeyle üretilir.
@@ -60,6 +61,7 @@ Daha doğal Türkçe ses için: Ayarlar › Erişilebilirlik › Seslendirilen �
 npm install
 npm run build          # src/ → app.js + sw.js
 npm run audio          # tools/sounds.js → audio/*.mp3 (Tone.js + ffmpeg)
+blender -b -P tools/3d/hayvanlar.py -- [id ...] [--kontrol klasör]   # 3D hayvanlar → models/*.glb
 python3 tools/3d/pofi.py   # Blender → models/pofi.glb (animasyonlu 3D Pofi)
 npm run dev            # http://localhost:8080
 node tools/play.mjs <klasör> 390 844   # tüm oyunları otomatik oynatan test

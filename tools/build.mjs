@@ -20,6 +20,8 @@ for (const dir of ['fonts', 'icons', 'audio', 'models']) {
 }
 const hash = createHash('sha256');
 list.forEach(f => hash.update(readFileSync(f)));
+// Ses klipleri önceden indirilmez ama sürüme girer: klip değişince eski önbellek silinsin.
+for (const f of readdirSync('voice').sort()) hash.update(f).update(readFileSync(join('voice', f)));
 const version = 'macera-' + hash.digest('hex').slice(0, 10);
 const files = ['./', ...list, 'voice/index.json'];
 writeFileSync('sw.js', readFileSync('tools/sw.template.js', 'utf8')

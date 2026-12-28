@@ -605,3 +605,8 @@ button:focus-visible { outline: 4px solid var(--sun); outline-offset: 4px; }
 @media (min-aspect-ratio: 1/1) { .wx-tray { max-width: 260px; } }
 .wx-item { width: clamp(66px, 18vw, 92px); aspect-ratio: 1; border: 0; background: none; padding: 4px; touch-action: none; position: relative; z-index: 4; }
 .wx-item.lifted { z-index: 9; filter: drop-shadow(0 12px 6px #3B2C5A44); }
+
+/* Kartlardaki 3D hayvanlar (core/creatures3d.js): hazır olunca SVG gizlenir */
+.art3d { pointer-events: none; }
+.has-3d > svg.art { visibility: hidden; }
+.choice.has-3d { padding: 0; }

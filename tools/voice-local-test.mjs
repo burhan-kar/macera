@@ -31,22 +31,28 @@ globalThis.window = {
   }
 };
 unlockAudio();
-const { say, stop } = await import('../src/core/voice.js');
+const { say, stop, clipKey, splitSentences } = await import('../src/core/voice.js');
 const hello = { tr: 'Merhaba! Ben Pofi. Adada bir yere dokun, oyuna başlayalım!', en: "Hi! I'm Pofi. Tap a place on the island to play!" };
 const s = store.settings;
 s.lang = 'both';
+// Karşılama üç cümle: her cümle ayrı klip/parça olarak söylenir
+const x3 = (...a) => a.flatMap(v => [v, v, v]);
+// İngilizce klipler henüz yoksa İngilizce cümleler sessiz kalmaz, cihaz sesine düşer (burada uygun ses yok: atlanır)
+const hasEn = splitSentences(hello.en).every(t => index.includes(clipKey('en', t)));
+const en = hasEn ? x3('en') : [];
+const each3 = (a, b) => [a, b, a, b, a, b];
 async function check(...expected) {
   await say(hello);
   assert.deepEqual(log.splice(0), expected);
 }
 s.localVoice = true;
-await check('tr', 'en');
+await check(...x3('tr'), ...en);
 voices.push({ name: 'Yelda', lang: 'tr_TR', localService: true },
   { name: 'Samantha', lang: 'en-US', localService: true });
 change();
-await check('Yelda', 'Samantha');
+await check(...x3('Yelda'), ...x3('Samantha'));
 fail = true;
-await check('Yelda', 'tr', 'Samantha', 'en');
+await check(...each3('Yelda', 'tr'), ...(hasEn ? each3('Samantha', 'en') : ['Samantha', 'Samantha', 'Samantha']));
 fail = false;
 hold = true;
 const pending = say(hello);
@@ -55,7 +61,7 @@ await pending;
 assert.deepEqual(log.splice(0), ['Yelda']);
 hold = false;
 s.localVoice = false;
-await check('tr', 'en');
+await check(...x3('tr'), ...(hasEn ? x3('en') : x3('Samantha')));
 s.voice = false;
 await check();
 console.log(index.length, 'clips, local selection, bilingual order, fallback, stop, revert and mute OK');

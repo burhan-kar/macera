@@ -43,6 +43,11 @@ export function subLabel(obj) {
   return store.settings.lang === 'both' ? obj.en : '';
 }
 
+/** Metni cümle sonlarından (. ! ? ve ardından boşluk) böler. */
+export function splitSentences(text) {
+  return text.split(/(?<=[.!?…])\s+/).map(s => s.trim()).filter(Boolean);
+}
+
 /** Klip anahtarı: metinden sadeleştirilmiş, dosya adı olarak kullanılabilir kimlik */
 export function clipKey(lang, text) {
   const t = text.toLocaleLowerCase('tr').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
@@ -116,6 +121,9 @@ let token = 0;
 
 /** Parçaları sırayla söyler; bitince çözülen Promise döner. */
 export function speak(parts) {
+  // Her cümle ayrı klip: "Bu inek. Koyunu bul!" iki parçaya bölünür, böylece
+  // aynı cümleler her birleşimde yeniden kullanılır ve klip sayısı küçük kalır.
+  parts = parts.flatMap(p => splitSentences(p.text).map(text => ({ lang: p.lang, text })));
   stop();
   const my = ++token;
   if (typeof window !== 'undefined' && window.__collectVoice) {
