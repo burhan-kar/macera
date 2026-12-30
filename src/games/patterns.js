@@ -3,8 +3,8 @@ import { FRUITS, SHAPES, fruitSVG, shapeSVG } from '../core/art.js';
 import { h, sample, shuffle, wait, flyInto } from '../core/ui.js';
 import { sfx } from '../core/sfx.js';
 
-const fruitItems = () => FRUITS.map(f => ({ key: f.id, svg: fruitSVG(f.id), name: { tr: f.name.tr, en: f.en1 } }));
-const shapeItems = () => SHAPES.map(s => ({ key: s.id, svg: shapeSVG(s.id, s.color), name: { tr: s.name.tr.toLocaleLowerCase('tr'), en: s.name.en.toLowerCase() } }));
+export const fruitItems = () => FRUITS.map(f => ({ key: f.id, svg: fruitSVG(f.id), name: { tr: f.name.tr, en: f.en1 } }));
+export const shapeItems = () => SHAPES.map(s => ({ key: s.id, svg: shapeSVG(s.id, s.color), name: { tr: s.name.tr.toLocaleLowerCase('tr'), en: s.name.en.toLowerCase() } }));
 
 // Desen, harflerle: tekrar eden birim
 const ROUNDS = [

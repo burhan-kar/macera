@@ -3,11 +3,11 @@ import { FRUITS, fruitSVG } from '../core/art.js';
 import { h, shuffle, wait } from '../core/ui.js';
 import { sfx } from '../core/sfx.js';
 
-const NUM = {
+export const NUM = {
   tr: ['sıfır', 'bir', 'iki', 'üç', 'dört', 'beş', 'altı', 'yedi', 'sekiz', 'dokuz', 'on'],
   en: ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'],
 };
-const RANGES = [[1, 3], [2, 4], [2, 5], [3, 5], [3, 6], [4, 7]];
+export const RANGES = [[1, 3], [2, 4], [2, 5], [3, 5], [3, 6], [4, 7]];
 const ri = (a, b) => a + ((Math.random() * (b - a + 1)) | 0);
 
 export default {

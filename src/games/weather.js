@@ -5,7 +5,7 @@ import { mascotSVG } from '../core/art.js';
 import { h, sample, shuffle, wait, draggable, flyInto } from '../core/ui.js';
 import { sfx } from '../core/sfx.js';
 
-const LOC = {
+export const LOC = {
   gunesli: { tr: 'Bugün hava güneşli!', en: "It's sunny today!" },
   yagmurlu: { tr: 'Bugün yağmur yağıyor!', en: "It's raining today!" },
   karli: { tr: 'Bugün kar yağıyor!', en: "It's snowing today!" },

@@ -102,7 +102,7 @@ export function flyStar(fromEl) {
 }
 
 // ---------- Kutlama ----------
-const PRAISE = [
+export const PRAISE = [
   { tr: 'Harikasın!', en: 'You are amazing!' },
   { tr: 'Süper iş!', en: 'Super job!' },
   { tr: 'Bravo, başardın!', en: 'Well done!' },

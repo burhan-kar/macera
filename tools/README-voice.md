@@ -27,6 +27,9 @@ Oyun konuşmayı **cümle sonlarından böler** (`splitSentences` in `src/core/v
 CHROME=1 BASE=http://localhost:8080/ node tools/collect-lines.mjs /tmp/lines.json 10
 # 2) Cümle sonlarından böl, oyunla aynı anahtarları üret
 node tools/split-lines.mjs /tmp/lines.json > /tmp/liste.json
+#    Ya da oyun verilerinden olası bütün cümleleri çıkar (oynatmaya gerek yok;
+#    var olan listeyle birleştirir). Yeni bir şablon cümle eklenince bunu güncelle.
+node tools/all-lines.mjs /tmp/liste.json > /tmp/liste-tum.json
 # 3) Seslendir (var olan wav'lar atlanır; yarıda kalırsa yeniden çalıştır)
 #    --dil tr: yalnız Türkçe; --yeniden keys.txt: listelenen anahtarları baştan üret
 ~/.macera-tts/bin/python -I tools/tts_chatterbox.py /tmp/liste.json /tmp/wav --dil tr

@@ -3,14 +3,15 @@ import { ANIMALS, FRUITS, animalSVG, fruitSVG } from '../core/art.js';
 import { h, sample, shuffle, wait, draggable, flyInto, mood } from '../core/ui.js';
 import { sfx } from '../core/sfx.js';
 
-const NUM = {
+export const NUM = {
   tr: ['sıfır', 'bir', 'iki', 'üç', 'dört', 'beş', 'altı'],
   en: ['zero', 'one', 'two', 'three', 'four', 'five', 'six'],
 };
-const DAT = { ayi: 'Ayıya', maymun: 'Maymuna', tavsan: 'Tavşana', panda: 'Pandaya', fil: 'File', kopek: 'Köpeğe', kedi: 'Kediye', aslan: 'Aslana' };
-const ROUNDS = [
+export const DAT = { ayi: 'Ayıya', maymun: 'Maymuna', tavsan: 'Tavşana', panda: 'Pandaya', fil: 'File', kopek: 'Köpeğe', kedi: 'Kediye', aslan: 'Aslana' };
+export const ROUNDS = [
   { n: 2, mixed: false }, { n: 3, mixed: false }, { n: 3, mixed: true }, { n: 4, mixed: true }, { n: 5, mixed: true },
 ];
+const capEN = s => s.charAt(0).toUpperCase() + s.slice(1);
 const plural = (f, n) => (n === 1 ? f.en1 : f.name.en);
 
 export default {
@@ -74,7 +75,8 @@ export default {
       fruits.forEach(f => draggable(f, { targets: () => [animal], onDrop: el => feed(el), tap: el => feed(el) }));
 
       ctx.board.replaceChildren(h('div', { class: 'fd-wrap' }, scene, h('div', { class: 'fd-tray' }, fruits)));
-      ctx.prompt({ tr: `${DAT[a.id]} ${n} ${want.name.tr} ver!`, en: `Give ${a.acc.en} ${n} ${plural(want, n)}!` });
+      // İki cümle: hayvan cümlesi ve sayı-meyve cümlesi ayrı kliplerle tekrar kullanılır
+      ctx.prompt({ tr: `${a.name.tr} acıktı! Ona ${n} ${want.name.tr} ver!`, en: `${capEN(a.acc.en)} is hungry! Give it ${n} ${plural(want, n)}!` });
     }
     next();
   },

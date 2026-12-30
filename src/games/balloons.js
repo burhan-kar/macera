@@ -3,7 +3,7 @@ import { balloonSVG } from '../core/art.js';
 import { h, shuffle, center, confetti } from '../core/ui.js';
 import { sfx } from '../core/sfx.js';
 
-const COLORS = [
+export const COLORS = [
   { id: 'kirmizi', hex: '#FF4B4B', name: { tr: 'kırmızı', en: 'red' } },
   { id: 'mavi', hex: '#3FA7D6', name: { tr: 'mavi', en: 'blue' } },
   { id: 'sari', hex: '#FFD43B', name: { tr: 'sarı', en: 'yellow' } },

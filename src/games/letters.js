@@ -3,14 +3,14 @@ import { ANIMALS, FRUITS, animalSVG, fruitSVG } from '../core/art.js';
 import { h, shuffle, sample, wait } from '../core/ui.js';
 import { store } from '../core/store.js';
 
-const TR_ABC = 'ABCÇDEFGHIİJKLMNOÖPRSŞTUÜVYZ'.split('');
-const EN_ABC = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+export const TR_ABC = 'ABCÇDEFGHIİJKLMNOÖPRSŞTUÜVYZ'.split('');
+export const EN_ABC = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
 // Türkçe harf okunuşları (seslendirme için)
-const TR_SAY = { A: 'a', B: 'be', C: 'ce', Ç: 'çe', D: 'de', E: 'e', F: 'fe', G: 'ge', Ğ: 'yumuşak ge', H: 'he', I: 'ı', İ: 'i', J: 'je', K: 'ke', L: 'le', M: 'me', N: 'ne', O: 'o', Ö: 'ö', P: 'pe', R: 're', S: 'se', Ş: 'şe', T: 'te', U: 'u', Ü: 'ü', V: 've', Y: 'ye', Z: 'ze' };
+export const TR_SAY = { A: 'a', B: 'be', C: 'ce', Ç: 'çe', D: 'de', E: 'e', F: 'fe', G: 'ge', Ğ: 'yumuşak ge', H: 'he', I: 'ı', İ: 'i', J: 'je', K: 'ke', L: 'le', M: 'me', N: 'ne', O: 'o', Ö: 'ö', P: 'pe', R: 're', S: 'se', Ş: 'şe', T: 'te', U: 'u', Ü: 'ü', V: 've', Y: 'ye', Z: 'ze' };
 const capTR = s => s.charAt(0).toLocaleUpperCase('tr') + s.slice(1);
 const capEN = s => s.charAt(0).toUpperCase() + s.slice(1);
 
-const ITEMS = [
+export const ITEMS = [
   ...ANIMALS.map(a => ({ art: () => animalSVG(a.id), word: { tr: a.name.tr, en: a.name.en }, tint: a.color })),
   ...FRUITS.map(f => ({ art: () => `<div class="fruit-art">${fruitSVG(f.id)}</div>`, word: { tr: capTR(f.name.tr), en: capEN(f.en1) }, tint: '#FFF3D6' })),
 ];

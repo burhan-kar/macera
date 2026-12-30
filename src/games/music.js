@@ -7,7 +7,7 @@ const BARS = [
   { c: '#2EC4B6', n: 'Sol' }, { c: '#3FA7D6', n: 'La' }, { c: '#9B6DD6', n: 'Si' }, { c: '#FF7EB6', n: 'Do' },
 ];
 // Halk malı (kamu malı) ezgiler
-const SONGS = [
+export const SONGS = [
   { name: { tr: 'Parla Parla Küçük Yıldız', en: 'Twinkle Twinkle Little Star' }, notes: [0, 0, 4, 4, 5, 5, 4, 3, 3, 2, 2, 1, 1, 0] },
   { name: { tr: 'Neşe Şarkısı', en: 'Ode to Joy' }, notes: [2, 2, 3, 4, 4, 3, 2, 1, 0, 0, 1, 2, 2, 1, 1] },
 ];

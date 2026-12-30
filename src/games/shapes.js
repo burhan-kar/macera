@@ -3,7 +3,7 @@ import { SHAPES, shapeSVG } from '../core/art.js';
 import { h, shuffle, sample, center, wait } from '../core/ui.js';
 import { sfx } from '../core/sfx.js';
 
-const ACC = { daire: 'Daireyi', kare: 'Kareyi', ucgen: 'Üçgeni', yildiz: 'Yıldızı', kalp: 'Kalbi', dikdortgen: 'Dikdörtgeni' };
+export const ACC = { daire: 'Daireyi', kare: 'Kareyi', ucgen: 'Üçgeni', yildiz: 'Yıldızı', kalp: 'Kalbi', dikdortgen: 'Dikdörtgeni' };
 
 export default {
   id: 'sekiller',
